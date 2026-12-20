@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#080c1c">
+<title>Happy New Year 2027</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 15%,#28365f 0%,#101a36 38%,#080c1c 78%);display:flex;align-items:center;justify-content:center;text-align:center}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.wrap{position:relative;z-index:1;width:min(94vw,520px);padding:28px 18px}
+.kicker{letter-spacing:5px;color:#f6d98b;font-size:12px;font-weight:700}
+h1{font-size:clamp(35px,10vw,58px);line-height:1.05;margin:14px 0 4px;color:#ffe5a3;text-shadow:0 0 24px #eabf61}
+.year{font-size:clamp(56px,16vw,90px);font-weight:900;line-height:1;color:#fff;text-shadow:0 5px 30px #8a6bff;margin-bottom:25px}
+.sub{color:#cbd4ef;font-size:14px;margin-bottom:22px}
+.timer{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.unit{background:rgba(255,255,255,.09);border:1px solid rgba(255,222,154,.28);border-radius:15px;padding:15px 3px;backdrop-filter:blur(8px)}
+.num{font-size:clamp(27px,7vw,39px);font-weight:800;color:#ffe5a3;font-variant-numeric:tabular-nums}
+.lbl{font-size:9px;letter-spacing:1.5px;color:#cbd4ef;margin-top:4px}
+.message{font-size:17px;font-weight:650;margin:28px 0 20px;color:#fff}
+button{border:0;border-radius:30px;padding:14px 24px;font-size:15px;font-weight:750;color:#17203b;background:linear-gradient(135deg,#fff0bd,#e8b95d);box-shadow:0 8px 24px #0006}
+.note{font-size:11px;color:#9eaccf;margin-top:18px}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main class="wrap">
+  <div class="kicker">A FRESH START • A NEW DREAM</div>
+  <h1>HAPPY NEW YEAR</h1>
+  <div class="year">2027 🎊</div>
+  <div class="sub" id="status">The celebration begins in...</div>
+  <section class="timer" id="timer">
+    <div class="unit"><div class="num" id="days">00</div><div class="lbl">DAYS</div></div>
+    <div class="unit"><div class="num" id="hours">00</div><div class="lbl">HOURS</div></div>
+    <div class="unit"><div class="num" id="minutes">00</div><div class="lbl">MINUTES</div></div>
+    <div class="unit"><div class="num" id="seconds">00</div><div class="lbl">SECONDS</div></div>
+  </section>
+  <div class="message" id="message">✨ May your year be full of happiness and success ✨</div>
+  <button onclick="shareWish()">Share on WhatsApp 💌</button>
+  <div class="note">Countdown to 1 January 2027 • India Standard Time</div>
+</main>
+<script>
+const target = new Date("2027-01-01T00:00:00+05:30").getTime();
+const $ = id => document.getElementById(id);
+function tick(){
+  let diff = target - Date.now();
+  if(diff <= 0){
+    $("days").textContent=$("hours").textContent=$("minutes").textContent=$("seconds").textContent="00";
+    $("status").textContent="IT'S TIME TO CELEBRATE!";
+    $("message").textContent="🎉 HAPPY NEW YEAR 2027! Wishing you joy, peace and success! 🎉";
+    launchShow=true; return;
+  }
+  const d=Math.floor(diff/86400000); diff%=86400000;
+  const h=Math.floor(diff/3600000); diff%=3600000;
+  const m=Math.floor(diff/60000); diff%=60000;
+  const s=Math.floor(diff/1000);
+  $("days").textContent=String(d).padStart(2,"0");
+  $("hours").textContent=String(h).padStart(2,"0");
+  $("minutes").textContent=String(m).padStart(2,"0");
+  $("seconds").textContent=String(s).padStart(2,"0");
+}
+tick(); setInterval(tick,1000);
+function shareWish(){
+ const msg="🎊 Happy New Year 2027! 🎊\nWishing you happiness, good health and success in the year ahead! ✨";
+ if(window.Android && Android.share) Android.share(msg);
+ else if(navigator.share) navigator.share({text:msg}).catch(()=>{});
+ else window.location.href="https://wa.me/?text="+encodeURIComponent(msg);
+}
+const c=$("fx"),ctx=c.getContext("2d");let W,H,parts=[],launchShow=false;
+function resize(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=innerWidth;H=innerHeight}
+addEventListener("resize",resize);resize();
+function burst(x,y){for(let i=0;i<65;i++){let a=Math.random()*Math.PI*2,v=1+Math.random()*4;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:65+Math.random()*35,h:Math.random()*50+35})}}
+let last=0;
+function animate(t){
+ ctx.clearRect(0,0,W,H);
+ if((launchShow || t-last>1250) && Math.random()>.2){burst(Math.random()*W,H*.12+Math.random()*H*.48);last=t}
+ parts=parts.filter(p=>p.life>0);
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.vx*=.99;p.life--;ctx.fillStyle=`hsla(${p.h},100%,70%,${p.life/100})`;ctx.beginPath();ctx.arc(p.x,p.y,2.1,0,Math.PI*2);ctx.fill()}
+ requestAnimationFrame(animate)
+}
+requestAnimationFrame(animate);
+</script>
+</body></html>
